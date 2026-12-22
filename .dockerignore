@@ -1,0 +1,15 @@
+.git
+.venv
+.env
+__pycache__
+.pytest_cache
+.ruff_cache
+frontend/node_modules
+frontend/.next
+frontend/test-results
+frontend/playwright-report
+frontend/public/maplibre-gl-worker.mjs
+data/geo
+data/*.sqlite3*
+data/push-scheduled.log
+docs/screenshots

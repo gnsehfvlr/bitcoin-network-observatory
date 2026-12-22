@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" role="img" aria-label="Bitcoin Network Observatory banner">
+ <rect width="1200" height="300" fill="#081723"/>
+ <path d="M0 251H1200M0 202H1200M0 153H1200M0 104H1200M0 55H1200" stroke="#193545" stroke-width="1"/>
+ <path d="M120 0V300M240 0V300M360 0V300M480 0V300M600 0V300M720 0V300M840 0V300M960 0V300M1080 0V300" stroke="#193545" stroke-width="1"/>
+ <circle cx="976" cy="150" r="116" fill="none" stroke="#2c6275"/>
+ <circle cx="976" cy="150" r="75" fill="none" stroke="#3f8798"/>
+ <circle cx="976" cy="150" r="43" fill="#f7a72c"/>
+ <text x="976" y="172" fill="#102634" font-size="67" font-family="Arial,sans-serif" font-weight="bold" text-anchor="middle">₿</text>
+ <circle cx="878" cy="88" r="5" fill="#50d0cb"/><circle cx="1072" cy="89" r="5" fill="#50d0cb"/><circle cx="1068" cy="218" r="5" fill="#50d0cb"/>
+ <path d="M878 88L976 150 1072 89M976 150L1068 218" stroke="#4a94a3" stroke-width="1.5" fill="none"/>
+ <text x="58" y="75" fill="#4ed2d0" font-size="15" letter-spacing="5" font-family="Arial,sans-serif">OPEN SOURCE / MAINNET OBSERVATIONS</text>
+ <text x="56" y="143" fill="#f4f8f9" font-size="53" font-weight="bold" font-family="Arial,sans-serif">Bitcoin Network</text>
+ <text x="56" y="205" fill="#f7a72c" font-size="53" font-weight="bold" font-family="Arial,sans-serif">Observatory</text>
+ <text x="58" y="261" fill="#a7bfca" font-size="18" font-family="Arial,sans-serif">Observe the network. Understand the distribution.</text>
+</svg>

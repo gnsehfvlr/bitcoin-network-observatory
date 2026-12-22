@@ -1,0 +1,31 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    env_file: .env
+    environment:
+      BNO_DB_PATH: /data/observatory.sqlite3
+      BNO_GEO_DIR: /data/geo
+      BNO_POOL_LABELS: /app/data/mining-pools/pools-v2.json
+    volumes:
+      - bno_data:/data
+    ports:
+      - "127.0.0.1:8000:8000"
+    restart: unless-stopped
+  web:
+    build:
+      context: ./frontend
+      args:
+        API_INTERNAL_URL: http://api:8000
+    environment:
+      API_INTERNAL_URL: http://api:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+    restart: unless-stopped
+volumes:
+  bno_data:
+
+\n

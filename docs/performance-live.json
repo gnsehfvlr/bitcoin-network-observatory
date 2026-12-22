@@ -1,0 +1,69 @@
+{
+  "measured_at_utc": "2026-12-22T19:07:04Z",
+  "host": {
+    "system": "Windows",
+    "python": "3.12.10",
+    "machine": "AMD64"
+  },
+  "dataset": {
+    "indexed_block_count": 2018,
+    "indexed_start_height": 979193,
+    "indexed_end_height": 981210
+  },
+  "sequential": [
+    {
+      "path": "/api/overview",
+      "requests": 20,
+      "successes": 20,
+      "errors": 0,
+      "median_ms": 7.89,
+      "p95_ms": 9.14
+    },
+    {
+      "path": "/api/blocks?limit=60",
+      "requests": 20,
+      "successes": 20,
+      "errors": 0,
+      "median_ms": 9.01,
+      "p95_ms": 9.91
+    },
+    {
+      "path": "/api/pools",
+      "requests": 20,
+      "successes": 20,
+      "errors": 0,
+      "median_ms": 6.1,
+      "p95_ms": 7.35
+    },
+    {
+      "path": "/api/nodes",
+      "requests": 20,
+      "successes": 20,
+      "errors": 0,
+      "median_ms": 8.5,
+      "p95_ms": 9.45
+    },
+    {
+      "path": "/api/decentralization",
+      "requests": 20,
+      "successes": 20,
+      "errors": 0,
+      "median_ms": 11.37,
+      "p95_ms": 13.25
+    },
+    {
+      "path": "/api/economics",
+      "requests": 20,
+      "successes": 20,
+      "errors": 0,
+      "median_ms": 7.6,
+      "p95_ms": 8.33
+    }
+  ],
+  "concurrent_overview": {
+    "requests": 10,
+    "successes": 10,
+    "elapsed_ms": 80.04
+  },
+  "scope": "Local HTTP process only; no browser rendering or public deployment latency measured"
+}

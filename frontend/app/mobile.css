@@ -1,0 +1,4 @@
+@media (max-width: 760px) {
+  .panel.full table th:nth-child(4),
+  .panel.full table td:nth-child(4) { display: none; }
+}

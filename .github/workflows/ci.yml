@@ -1,0 +1,138 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend lint and tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r backend/requirements-dev.txt
+      - run: ruff check backend scripts
+      - run: python -m pytest -q -m 'not regtest'
+
+  frontend:
+    name: Frontend lint, types and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+        working-directory: frontend
+      - run: npm run lint
+        working-directory: frontend
+      - run: npm run typecheck
+        working-directory: frontend
+      - run: npm run test:unit
+        working-directory: frontend
+      - run: npm run build
+        working-directory: frontend
+
+  regtest:
+    name: Bitcoin Core regtest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r backend/requirements-dev.txt
+      - name: Download and checksum Bitcoin Core 32.1
+        run: |
+          curl -fsSLO https://bitcoincore.org/bin/bitcoin-core-32.1/SHA256SUMS
+          curl -fsSLO https://bitcoincore.org/bin/bitcoin-core-32.1/bitcoin-32.1-x86_64-linux-gnu.tar.gz
+          grep ' bitcoin-32.1-x86_64-linux-gnu.tar.gz$' SHA256SUMS | sha256sum -c -
+          tar -xzf bitcoin-32.1-x86_64-linux-gnu.tar.gz
+      - name: Run isolated chain tests
+        env:
+          BITCOIND_BIN: ${{ github.workspace }}/bitcoin-32.1/bin/bitcoind
+        run: python -m pytest -q -m regtest
+
+  e2e:
+    name: Browser tests with isolated fixtures
+    runs-on: ubuntu-latest
+    env:
+      PYTHONPATH: backend
+      BNO_FIXTURE_MODE: '1'
+      BNO_DISABLE_WORKER: '1'
+      BNO_DB_PATH: ${{ runner.temp }}/bno-ci.sqlite3
+      BNO_CAPTURE_SCREENSHOTS: '0'
+      API_INTERNAL_URL: http://127.0.0.1:8120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: pip install -r backend/requirements-dev.txt
+      - run: npm ci
+        working-directory: frontend
+      - run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      - name: Seed and start isolated services
+        run: |
+          python scripts/seed_ci_fixture.py
+          python -m uvicorn bno.app:app --host 127.0.0.1 --port 8120 > api.log 2>&1 &
+          (cd frontend && npx next dev --hostname 127.0.0.1 -p 3120 > ../web.log 2>&1) &
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:3120/api/status > /dev/null; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+      - run: npm run test:e2e
+        working-directory: frontend
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: browser-failure-traces
+          path: frontend/test-results
+
+  docker:
+    name: Docker builds
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f backend/Dockerfile -t bno-api:ci .
+      - run: docker build -f frontend/Dockerfile -t bno-web:ci frontend
+
+  security:
+    name: Dependency and secret scans
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install pip-audit
+      # ReportLab's Pillow dependency has an unpatched ImageMath/TIFF issue.
+      # This service never accepts images or calls ImageMath; see SECURITY.md.
+      - run: pip-audit -r backend/requirements.txt --ignore-vuln CVE-2026-137940
+      - run: npm audit --audit-level=high
+        working-directory: frontend
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
